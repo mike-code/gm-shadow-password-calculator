@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GM Shadow Password Calculator</title>
+    <meta
+      name="description"
+      content="Reverse-engineered GM Delco shadow / boot-password calculator for E39, E39A, E98 and E84 ECUs."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="grid-floor" aria-hidden="true"></div>
+    <div class="scanlines" aria-hidden="true"></div>
+
+    <main class="stage">
+      <header class="masthead">
+        <div class="logo">
+          <span class="logo-line">GM&nbsp;SHADOW</span>
+          <span class="logo-sub">PASSWORD&nbsp;CALCULATOR</span>
+        </div>
+        <p class="tagline">
+          &gt; Delco boot / censorship password reconstruction<br />
+          &gt; families: E39 · E39A · E98 · E84
+        </p>
+      </header>
+
+      <section class="console" aria-label="calculator">
+        <div class="console-topbar">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <span class="console-title">shadow@ecu ~ %</span>
+        </div>
+
+        <div class="console-body">
+          <div class="field">
+            <label for="ecu">ECU&nbsp;family</label>
+            <div class="select-wrap">
+              <select id="ecu" aria-describedby="ecu-conf">
+                <option value="e39">E39 / E39A</option>
+                <option value="e98">E98</option>
+                <option value="e84">E84</option>
+              </select>
+            </div>
+            <span id="ecu-conf" class="confidence"></span>
+          </div>
+
+          <div class="split">
+            <div class="inputs" id="inputs"><!-- injected --></div>
+
+            <figure class="label-frame">
+              <img
+                id="label-img"
+                class="label-img"
+                alt="ECU label"
+                src="assets/labels/e39.png"
+                width="320"
+                height="200"
+              />
+              <figcaption id="label-cap"></figcaption>
+            </figure>
+          </div>
+
+          <p class="hint" id="hint"></p>
+
+          <div class="actions">
+            <button id="calc-btn" type="button" class="btn">CALCULATE ▸</button>
+            <button id="clear-btn" type="button" class="btn ghost">CLEAR</button>
+          </div>
+
+          <div id="output" class="output" hidden aria-live="polite"></div>
+          <div id="error" class="error" hidden role="alert"></div>
+        </div>
+      </section>
+
+      <footer class="footnote">
+        <p>
+          Reverse-engineered reconstructions — <strong>may contain mistakes</strong>.
+          Everything runs in your browser; nothing you type leaves the page. For
+          calculating passwords on ECUs you own.
+        </p>
+        <p class="src">
+          <a href="https://github.com/" id="repo-link" rel="noopener">source code »</a>
+        </p>
+      </footer>
+    </main>
+
+    <script src="calc.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
