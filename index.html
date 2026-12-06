@@ -1,14 +1,13 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>GM Shadow Password Calculator</title>
+    <title>GM Delco — Shadow Password, Famílias e Checksum</title>
     <meta
       name="description"
-      content="Reverse-engineered GM Delco shadow / boot-password calculator for E39, E39A, E98 and E84 ECUs."
+      content="Calculadora de shadow / boot password GM Delco, catálogo de famílias e estados de segurança, pares verificados e utilitário de checksum de flash local."
     />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
@@ -23,7 +22,7 @@
         </div>
         <p class="tagline">
           &gt; Delco boot / censorship password reconstruction<br />
-          &gt; families: E39 · E39A · E98 · E84
+          &gt; <span id="family-count">famílias GM Delco · estado da segurança · checksum de flash</span>
         </p>
       </header>
 
@@ -37,14 +36,11 @@
           <div class="field">
             <label for="ecu">ECU&nbsp;family</label>
             <div class="select-wrap">
-              <select id="ecu" aria-describedby="ecu-conf">
-                <option value="e39">E39 / E39A</option>
-                <option value="e98">E98</option>
-                <option value="e84">E84</option>
-              </select>
+              <select id="ecu" aria-describedby="ecu-conf"></select>
             </div>
             <span id="ecu-conf" class="confidence"></span>
           </div>
+          <div id="family-facts" class="breakdown family-facts"></div>
 
           <div class="split">
             <div class="inputs" id="inputs"><!-- injected --></div>
@@ -64,13 +60,96 @@
 
           <p class="hint" id="hint"></p>
 
-          <div class="actions">
+          <div class="actions" id="password-actions">
             <button id="calc-btn" type="button" class="btn">CALCULATE ▸</button>
             <button id="clear-btn" type="button" class="btn ghost">CLEAR</button>
           </div>
 
           <div id="output" class="output" hidden aria-live="polite"></div>
           <div id="error" class="error" hidden role="alert"></div>
+          <section id="vectors" class="vectors" aria-label="Pares conhecidos" hidden></section>
+          <section class="checksum" aria-labelledby="checksum-title">
+            <h2 id="checksum-title">Checksum de flash — utilitário local</h2>
+            <p class="hint">
+              Soma aditiva configurável, não um corretor universal. No exemplo E98 documentado,
+              somam-se palavras de 16 bits BE; a palavra de checksum é excluída e guarda o
+              complemento de dois. Somar bytes é outra convenção. CVN/CRC é uma verificação
+              separada. Nada é enviado ou gravado no arquivo.
+              <a href="https://github.com/PcmHammer/PcmHammer/blob/a09d2aa4bdfcabb8608a9d058317ed6224929529/Apps/PcmLibrary/Misc/FileValidator.cs#L1686" target="_blank" rel="noopener">Fonte: PcmHammer</a>.
+            </p>
+            <div class="field">
+              <label for="checksum-source">Entrada</label>
+              <div class="select-wrap">
+                <select id="checksum-source">
+                  <option value="file">Arquivo binário local</option>
+                  <option value="hex">Colar bytes hex</option>
+                </select>
+              </div>
+            </div>
+            <div class="field" id="checksum-file-field">
+              <label for="checksum-file">Arquivo BIN (não S-record textual)</label>
+              <input id="checksum-file" type="file" />
+            </div>
+            <div class="field" id="checksum-hex-field" hidden>
+              <label for="checksum-hex">Bytes hex, sem 0x</label>
+              <textarea id="checksum-hex" rows="3" placeholder="12 34 56 78" spellcheck="false"></textarea>
+            </div>
+            <div class="field">
+              <label for="checksum-ranges">Intervalos início-fim (fim exclusivo)</label>
+              <input id="checksum-ranges" type="text" placeholder="vazio = arquivo inteiro; ex.: 0x20000-0x80000, 0x180000-0x400000" aria-describedby="checksum-range-note" />
+            </div>
+            <div class="field">
+              <label for="checksum-exclude">Excluir intervalos (opcional)</label>
+              <input id="checksum-exclude" type="text" placeholder="ex.: 0x20010-0x20012" aria-describedby="checksum-range-note" />
+            </div>
+            <p class="hint" id="checksum-range-note">
+              Offsets em bytes no arquivo; decimal ou 0xHEX. Exclua explicitamente
+              cabeçalhos, NVRAM ou o campo do checksum conforme o layout conhecido.
+              Nenhuma exclusão é automática. Intervalos de palavras devem estar alinhados.
+            </p>
+            <div class="checksum-options">
+              <div class="field">
+                <label for="checksum-word">Somar</label>
+                <div class="select-wrap">
+                  <select id="checksum-word">
+                    <option value="8">Bytes (8 bits)</option>
+                    <option value="16" selected>Palavras 16 bits</option>
+                    <option value="32">Palavras 32 bits</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="checksum-bits">Acumulador</label>
+                <div class="select-wrap">
+                  <select id="checksum-bits">
+                    <option value="16">16 bits</option>
+                    <option value="32">32 bits</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="checksum-endian">Ordem das palavras</label>
+                <div class="select-wrap">
+                  <select id="checksum-endian">
+                    <option value="be">Big-endian (BE)</option>
+                    <option value="le">Little-endian (LE)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="actions">
+              <button id="checksum-btn" type="button" class="btn">CALCULAR CHECKSUM</button>
+              <button id="checksum-example" type="button" class="btn ghost">EXEMPLO E98</button>
+            </div>
+            <p id="checksum-example-note" class="warn" hidden>
+              Layout do exemplo, não de todo E98: selecione o BIN correspondente.
+              No dump S10 E98 de referência, [0x080002, 0x082A00) soma 0B93;
+              complemento F46D, armazenado em BE em 0x080000. Outros arquivos podem
+              usar limites diferentes; confira as tabelas do seu OS.
+            </p>
+            <div id="checksum-output" class="output" hidden aria-live="polite"></div>
+            <div id="checksum-error" class="error" hidden role="alert"></div>
+          </section>
         </div>
       </section>
 

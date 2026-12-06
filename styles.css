@@ -21,6 +21,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html,
 body {
   margin: 0;
@@ -211,6 +215,8 @@ label {
 }
 
 select,
+textarea,
+input[type="file"],
 input[type="text"] {
   width: 100%;
   padding: 12px 14px;
@@ -236,6 +242,8 @@ input::placeholder {
   color: #4c4f78;
 }
 
+textarea:focus,
+input[type="file"]:focus,
 select:focus,
 input[type="text"]:focus {
   border-color: var(--magenta);
@@ -258,6 +266,15 @@ input[type="text"]:focus {
   color: var(--amber);
 }
 .confidence.partial {
+  color: var(--magenta);
+}
+.confidence.unsolved {
+  color: var(--amber);
+}
+.confidence.none {
+  color: var(--cyan);
+}
+.confidence.aes {
   color: var(--magenta);
 }
 
@@ -457,6 +474,84 @@ input[type="text"]:focus {
   color: #ffb3e2;
   font-size: 13px;
   line-height: 1.5;
+}
+
+/* ---- registry and public verification corpus ---- */
+.family-facts {
+  margin: 0 0 20px;
+}
+.family-facts p {
+  margin: 8px 0;
+}
+.family-facts a,
+.vectors a,
+.checksum a {
+  color: var(--cyan);
+}
+.vectors,
+.checksum {
+  margin-top: 24px;
+  border-top: 1px dashed var(--line);
+  padding-top: 18px;
+}
+.vectors h3,
+.checksum h2 {
+  color: var(--green);
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+.vector-count {
+  color: var(--green);
+  font-size: 12px;
+}
+.vector-row {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.vector-mark {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+}
+.vector-mark input {
+  flex: 0 0 auto;
+  accent-color: var(--green);
+}
+.vector-row a {
+  display: block;
+  margin-top: 8px;
+  font-size: 11px;
+}
+.vector-test {
+  color: var(--green);
+  font-size: 11px;
+  margin-left: 10px;
+}
+
+/* ---- checksum input and computed range report ---- */
+textarea {
+  resize: vertical;
+}
+.checksum-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+.checksum-details {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--mono);
+}
+.btn:disabled {
+  cursor: wait;
+  opacity: 0.6;
 }
 
 /* ---- footer ---- */
